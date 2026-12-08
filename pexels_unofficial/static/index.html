@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pexels Unofficial — Test Console</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c222c; --line:#2a313c;
+    --txt:#e6edf3; --muted:#9aa5b1; --accent:#05a081; --accent2:#2f81f7;
+    --danger:#f85149; --ok:#3fb950; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--txt)}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:22px 24px 10px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:20px;letter-spacing:.2px}
+  h1 small{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+  /* credentials bar */
+  .creds{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 16px;margin:18px 0}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
+    font-size:13px;font-weight:600;background:var(--panel2);border:1px solid var(--line)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+  .pill.ok .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(63,185,80,.18)}
+  .pill.bad .dot{background:var(--danger)}
+  .pill.busy .dot{background:var(--accent2);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .creds .meta{color:var(--muted);font-size:12.5px}
+  .creds .meta b{color:var(--txt);font-weight:600}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);
+    color:var(--txt);padding:9px 15px;border-radius:9px;font-weight:600}
+  button:hover{border-color:#3a4451}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:transparent;color:#04130f}
+  button.primary:hover{filter:brightness(1.08)}
+  /* search bar */
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin-bottom:16px}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:transparent;padding:9px 16px}
+  .seg button.on{background:var(--accent);color:#04130f}
+  input[type=text],select{font:inherit;background:var(--panel2);color:var(--txt);
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+  input[type=text]{flex:1;min-width:220px}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--accent)}
+  .bar label{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+  /* suggestions */
+  #suggest{display:flex;gap:7px;flex-wrap:wrap;margin:-6px 2px 14px}
+  .chip{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--panel2);
+    border:1px solid var(--line);color:var(--muted);cursor:pointer}
+  .chip:hover{color:var(--txt);border-color:var(--accent)}
+  /* status line */
+  #statusline{margin:0 2px 14px;color:var(--muted);font-size:13px;min-height:18px}
+  #statusline .err{color:var(--danger)}
+  #statusline b{color:var(--txt)}
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding-bottom:40px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    display:flex;flex-direction:column}
+  .thumb{position:relative;aspect-ratio:3/2;background:var(--panel2);overflow:hidden}
+  .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;
+    font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px}
+  .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:34px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none}
+  .body{padding:10px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .title{font-size:13.5px;font-weight:600;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sub{font-size:12px;color:var(--muted)}
+  .links{display:flex;gap:12px;margin-top:auto;padding-top:6px;font-size:12.5px}
+  .empty{color:var(--muted);text-align:center;padding:60px 20px}
+  details.raw{margin:4px 2px 30px}
+  details.raw summary{cursor:pointer;color:var(--muted);font-size:13px}
+  pre{background:#0a0d12;border:1px solid var(--line);border-radius:9px;padding:12px;
+    overflow:auto;max-height:340px;font-size:12px}
+  .hint{color:var(--muted);font-size:12.5px;margin:6px 2px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Pexels Unofficial <small>local test console for the reverse-engineered /api/v3 client</small></h1>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- credentials -->
+  <div class="card creds">
+    <span id="credpill" class="pill bad"><span class="dot"></span><span id="credtext">No credentials</span></span>
+    <button id="capbtn" class="primary">Capture credentials</button>
+    <span class="meta" id="credmeta"></span>
+  </div>
+  <div class="hint" id="caphint">
+    “Capture credentials” drives a real browser once (Playwright) to grab a fresh
+    <code>pexels-client-id</code> + <code>cf_clearance</code> cookie + User-Agent, then uses the Python
+    client to call the internal API. Nothing is forged — it only reads the site’s own traffic.
+  </div>
+
+  <!-- search -->
+  <div class="card bar">
+    <div class="seg" id="seg">
+      <button data-kind="photos" class="on">Photos</button>
+      <button data-kind="videos">Videos</button>
+    </div>
+    <input type="text" id="q" placeholder="Search Pexels… e.g. mountains, ocean, autumn forest" autocomplete="off">
+    <label>per page
+      <select id="per">
+        <option>12</option><option selected>24</option><option>48</option><option>80</option>
+      </select>
+    </label>
+    <button id="searchbtn" class="primary">Search</button>
+  </div>
+
+  <div id="suggest"></div>
+  <div id="statusline"></div>
+  <div class="grid" id="grid">
+    <div class="empty">Capture credentials, then search to see live results here.</div>
+  </div>
+  <details class="raw" id="rawbox" style="display:none">
+    <summary>View raw API response</summary>
+    <pre id="raw"></pre>
+  </details>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let kind = "photos";
+let lastRaw = null;
+
+function setPill(state, text){
+  const p = $("#credpill");
+  p.className = "pill " + state;        // ok | bad | busy
+  $("#credtext").textContent = text;
+}
+async function getJSON(url, opts){
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+async function refreshStatus(){
+  try{
+    const s = await getJSON("/api/status");
+    applyStatus(s);
+  }catch(e){ /* server starting */ }
+}
+function applyStatus(s){
+  if(s.ready){
+    setPill("ok", "Ready");
+    const bits = [];
+    if(s.client_id_preview) bits.push(`client-id <b>${s.client_id_preview}</b>`);
+    bits.push(`cf_clearance ${s.captured_cf ? "✓" : "✗"}`);
+    if(s.ip_country) bits.push(`country <b>${s.ip_country}</b>`);
+    $("#credmeta").innerHTML = bits.join(" &nbsp;·&nbsp; ");
+    $("#capbtn").textContent = "Re-capture";
+  }else{
+    setPill("bad", "No credentials");
+    $("#credmeta").textContent = "";
+  }
+}
+
+$("#capbtn").addEventListener("click", async () => {
+  $("#capbtn").disabled = true;
+  setPill("busy", "Capturing… (opening a browser, ~15–30s)");
+  $("#credmeta").textContent = "";
+  try{
+    const s = await getJSON("/api/capture", {method:"POST"});
+    if(s.ok){ applyStatus(s); }
+    else{ setPill("bad", "Capture failed"); $("#credmeta").innerHTML = `<span style="color:var(--danger)">${esc(s.error||"")}</span>`; }
+  }catch(e){
+    setPill("bad", "Capture failed"); $("#credmeta").textContent = String(e);
+  }finally{
+    $("#capbtn").disabled = false;
+  }
+});
+
+// segmented photos/videos
+$("#seg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-kind]"); if(!b) return;
+  [...$("#seg").children].forEach(x => x.classList.toggle("on", x===b));
+  kind = b.dataset.kind;
+  if($("#q").value.trim()) doSearch();
+});
+
+$("#searchbtn").addEventListener("click", doSearch);
+$("#q").addEventListener("keydown", e => { if(e.key==="Enter") doSearch(); });
+
+// debounced suggestions
+let sugTimer=null;
+$("#q").addEventListener("input", () => {
+  clearTimeout(sugTimer);
+  sugTimer = setTimeout(loadSuggest, 280);
+});
+async function loadSuggest(){
+  const q = $("#q").value.trim();
+  if(q.length < 2){ $("#suggest").innerHTML=""; return; }
+  try{
+    const s = await getJSON("/api/suggest?q="+encodeURIComponent(q));
+    $("#suggest").innerHTML = (s.suggestions||[]).map(t =>
+      `<span class="chip">${esc(t)}</span>`).join("");
+    [...$("#suggest").children].forEach(c => c.onclick = () => { $("#q").value=c.textContent; $("#suggest").innerHTML=""; doSearch(); });
+  }catch(e){ /* ignore */ }
+}
+
+async function doSearch(){
+  const q = $("#q").value.trim();
+  if(!q){ return; }
+  $("#suggest").innerHTML="";
+  const per = $("#per").value;
+  $("#statusline").innerHTML = `Searching <b>${esc(q)}</b> (${kind})…`;
+  $("#searchbtn").disabled = true;
+  const t0 = performance.now();
+  try{
+    const s = await getJSON(`/api/${kind}?q=${encodeURIComponent(q)}&per_page=${per}`);
+    const ms = Math.round(performance.now()-t0);
+    lastRaw = s;
+    $("#rawbox").style.display="block";
+    $("#raw").textContent = JSON.stringify(s, null, 2);
+    if(!s.ok){
+      $("#statusline").innerHTML = `<span class="err">Error: ${esc(s.error||"unknown")}</span>` + (s.hint?` — ${esc(s.hint)}`:"");
+      $("#grid").innerHTML = `<div class="empty">${esc(s.error||"")}</div>`;
+      return;
+    }
+    $("#statusline").innerHTML = `<b>${s.count}</b> ${kind} for <b>${esc(s.query)}</b> · has_more=${s.has_more} · ${ms}ms`;
+    renderGrid(s.items);
+  }catch(e){
+    $("#statusline").innerHTML = `<span class="err">Request failed: ${esc(String(e))}</span>`;
+  }finally{
+    $("#searchbtn").disabled = false;
+  }
+}
+
+function renderGrid(items){
+  if(!items || !items.length){ $("#grid").innerHTML = `<div class="empty">No results.</div>`; return; }
+  $("#grid").innerHTML = items.map(it => kind==="photos"?photoTile(it):videoTile(it)).join("");
+  // lazy video preview on hover
+  $("#grid").querySelectorAll(".tile[data-preview]").forEach(tile => {
+    const vid = tile.querySelector("video");
+    tile.addEventListener("mouseenter", () => { if(vid){ vid.play().catch(()=>{}); } });
+    tile.addEventListener("mouseleave", () => { if(vid){ vid.pause(); vid.currentTime=0; } });
+  });
+}
+
+function photoTile(p){
+  return `<div class="tile">
+    <div class="thumb">
+      <img loading="lazy" src="${esc(p.thumb||"")}" alt="">
+      <span class="badge">${p.width}×${p.height}</span>
+    </div>
+    <div class="body">
+      <div class="title">${esc(p.title)}</div>
+      <div class="sub">${p.photographer?("by "+esc(p.photographer)):""}${p.avg_color?` · <span style="display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;background:${esc(p.avg_color)}"></span> ${esc(p.avg_color)}`:""}</div>
+      <div class="links">
+        <a href="${esc(p.page_url)}" target="_blank" rel="noopener">page ↗</a>
+        ${p.large?`<a href="${esc(p.large)}" target="_blank" rel="noopener">image ↗</a>`:""}
+        ${p.download?`<a href="${esc(p.download)}" target="_blank" rel="noopener">download ↗</a>`:""}
+      </div>
+    </div></div>`;
+}
+function videoTile(v){
+  const dur = v.duration!=null ? `${v.duration}s` : "";
+  const best = v.best ? `${v.best.w}×${v.best.h}` : "";
+  const media = v.preview
+    ? `<video muted loop playsinline preload="none" poster="${esc(v.thumb||"")}" src="${esc(v.preview)}"></video><span class="play">▶</span>`
+    : `<img loading="lazy" src="${esc(v.thumb||"")}" alt=""><span class="play">▶</span>`;
+  return `<div class="tile" ${v.preview?'data-preview="1"':''}>
+    <div class="thumb">
+      ${media}
+      ${dur?`<span class="badge">${dur}</span>`:""}
+    </div>
+    <div class="body">
+      <div class="title">${esc(v.title)}</div>
+      <div class="sub">${v.user?("by "+esc(v.user)):""}${best?` · best ${best}`:""}${v.renditions?` · ${v.renditions.length} files`:""}</div>
+      <div class="links">
+        <a href="${esc(v.page_url)}" target="_blank" rel="noopener">page ↗</a>
+        ${v.best?`<a href="${esc(v.best.link)}" target="_blank" rel="noopener">mp4 ↗</a>`:""}
+        ${v.best&&v.best.download?`<a href="${esc(v.best.download)}" target="_blank" rel="noopener">download ↗</a>`:""}
+      </div>
+    </div></div>`;
+}
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+refreshStatus();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Captured credentials (contains a cf_clearance cookie) — never commit
+.pexels_unofficial.json
+*.creds.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
